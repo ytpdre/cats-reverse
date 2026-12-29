@@ -1,5 +1,11 @@
 name: reverse
 
+env:
+  TARGET_TAG: ${{ github.event.inputs.target_tag || '' }}
+  TARGET_URL: ${{ github.event.inputs.target_url || 'https://atomgit.com/aztcd/cats/releases/download/10.7.111/cats.zip' }}
+  MAXFUNCS: ${{ github.event.inputs.max_funcs || '800' }}
+  SKIP_GHIDRA: ${{ github.event.inputs.skip_ghidra || 'false' }}
+
 on:
   workflow_dispatch:
     inputs:
@@ -24,6 +30,7 @@ on:
     paths-ignore:
       - "README.md"
       - "site/**"
+      - "report/**"
 
 permissions:
   contents: write
@@ -41,23 +48,23 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 拉取目标二进制（release tag）
-        if: ${{ inputs.target_tag != '' }}
+        if: ${{ env.TARGET_TAG != '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p target
-          echo "下载 release ${{ inputs.target_tag }} 的资产"
-          gh release download "${{ inputs.target_tag }}" -D target --clobber || echo "该 tag 无资产"
+          echo "下载 release ${{ env.TARGET_TAG }} 的资产"
+          gh release download "${{ env.TARGET_TAG }}" -D target --clobber || echo "该 tag 无资产"
           ls -la target
 
       - name: 拉取外部直链目标（AtomGit 等）
-        if: ${{ inputs.target_url != '' }}
+        if: ${{ env.TARGET_URL != '' }}
         run: |
           set -e
           mkdir -p target
-          NAME=$(python3 -c "import sys,urllib.parse,os;u=sys.argv[1];print(os.path.basename(urllib.parse.urlparse(u).path) or 'target.bin')" "${{ inputs.target_url }}")
-          echo "下载 ${{ inputs.target_url }} -> target/$NAME"
-          curl -sSL --http1.1 --retry 3 --retry-delay 3 -m 900 -o "target/$NAME" "${{ inputs.target_url }}"
+          NAME=$(python3 -c "import sys,urllib.parse,os;u=sys.argv[1];print(os.path.basename(urllib.parse.urlparse(u).path) or 'target.bin')" "${{ env.TARGET_URL }}")
+          echo "下载 ${{ env.TARGET_URL }} -> target/$NAME"
+          curl -sSL --http1.1 --retry 3 --retry-delay 3 -m 900 -o "target/$NAME" "${{ env.TARGET_URL }}"
           ls -la target
           head -c 4 "target/$NAME" | od -An -tx1
 
@@ -150,7 +157,7 @@ jobs:
 
   ghidra:
     needs: detect
-    if: ${{ inputs.skip_ghidra != 'true' }}
+    if: ${{ github.event.inputs.skip_ghidra != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -186,8 +193,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p target
-          if [ -n "${{ inputs.target_tag }}" ]; then
-            gh release download "${{ inputs.target_tag }}" -D target --clobber || echo "无资产"
+          if [ -n "${{ env.TARGET_TAG }}" ]; then
+            gh release download "${{ env.TARGET_TAG }}" -D target --clobber || echo "无资产"
             cd target && shopt -s nullglob
             for f in *.zip; do unzip -o -q "$f" -d unpacked/ || true; done
             for f in *.7z; do sudo apt-get install -y -qq p7zip-full >/dev/null 2>&1; 7z x -y -o"unpacked" "$f" >/dev/null || true; done
@@ -230,7 +237,7 @@ jobs:
           GH=$(cat /tmp/ghidra_home)
           export MAXMEM=4G
           mkdir -p report/ghidra /tmp/ghproj
-          MAXF=${{ inputs.max_funcs }}
+          MAXF=${{ env.MAXFUNCS }}
           [ -z "$MAXF" ] && MAXF=800
           found=0
           failed=0
@@ -301,6 +308,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - uses: actions/download-artifact@v4
         with:
@@ -333,10 +343,25 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ inputs.target_tag }}"
+          TAG="${{ env.TARGET_TAG }}"
           [ -z "$TAG" ] && TAG="report-$(date -u +%Y%m%d)"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "逆向报告 $TAG" --notes "由 reverse workflow 自动生成" || true
           ls *.zip >/dev/null 2>&1 && gh release upload "$TAG" *.zip --clobber || true
+
+      - name: 回写报告数据与站点到仓库
+        continue-on-error: true
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A report site
+          if git diff --cached --quiet; then
+            echo "仓库报告数据无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "data: 逆向报告与站点自动更新 $(date -u '+%Y-%m-%d %H:%M') · src ${GITHUB_SHA:0:7}"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main && echo "报告数据已回写仓库" || echo "回写仓库失败（不阻塞）"
 
   deploy:
     needs: publish
@@ -353,6 +378,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: 同步到 AtomGit
         env:
