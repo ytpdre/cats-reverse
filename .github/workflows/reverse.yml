@@ -174,10 +174,11 @@ jobs:
           set -e
           GH=$(cat /tmp/ghidra_home)
           export MAXMEM=4G
-          mkdir -p report/ghidra
+          mkdir -p report/ghidra /tmp/ghproj
           MAXF=${{ inputs.max_funcs }}
           [ -z "$MAXF" ] && MAXF=800
           found=0
+          failed=0
           while IFS= read -r f; do
             magic=$(head -c2 "$f" | od -An -tx1 | tr -d ' \n')
             if [ "$magic" != "4d5a" ]; then
@@ -189,11 +190,15 @@ jobs:
               -import "$f" \
               -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
               -postScript ExportFunctions.java "$GITHUB_WORKSPACE/report/ghidra" "$MAXF" 6000 \
-              -deleteProject || echo "分析失败: $f"
+              -deleteProject || { echo "分析失败: $f"; failed=1; }
           done < <(find target -type f 2>/dev/null)
           if [ "$found" = "0" ]; then
             echo "没有 PE 目标，写空报告"
             echo '{"functions":[],"function_total":0,"library_like":0,"note":"未找到 PE 目标"}' > report/ghidra/ghidra.json
+          fi
+          if [ "$failed" != "0" ]; then
+            echo "::error::存在目标分析失败，详见上方日志"
+            exit 1
           fi
           ls -la report/ghidra || true
           # 多个目标时合并为 functions 列表
