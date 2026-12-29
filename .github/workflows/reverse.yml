@@ -15,6 +15,10 @@ on:
         description: "只跑侦察阶段，true/false"
         required: false
         default: "false"
+      target_url:
+        description: "外部直链压缩包（如 AtomGit release），由 Actions 内下载解包"
+        required: false
+        default: "https://atomgit.com/aztcd/cats/releases/download/10.7.111/cats.zip"
   push:
     branches: [main]
     paths-ignore:
@@ -46,6 +50,17 @@ jobs:
           gh release download "${{ inputs.target_tag }}" -D target --clobber || echo "该 tag 无资产"
           ls -la target
 
+      - name: 拉取外部直链目标（AtomGit 等）
+        if: ${{ inputs.target_url != '' }}
+        run: |
+          set -e
+          mkdir -p target
+          NAME=$(python3 -c "import sys,urllib.parse,os;u=sys.argv[1];print(os.path.basename(urllib.parse.urlparse(u).path) or 'target.bin')" "${{ inputs.target_url }}")
+          echo "下载 ${{ inputs.target_url }} -> target/$NAME"
+          curl -sSL --http1.1 --retry 3 --retry-delay 3 -m 900 -o "target/$NAME" "${{ inputs.target_url }}"
+          ls -la target
+          head -c 4 "target/$NAME" | od -An -tx1
+
       - name: 解包压缩包
         run: |
           cd target 2>/dev/null || exit 0
@@ -59,6 +74,29 @@ jobs:
             esac
           done
           ls -laR unpacked 2>/dev/null | head -50 || true
+
+      - name: 收集 PE 目标并上传
+        run: |
+          mkdir -p /tmp/pe
+          i=0
+          while IFS= read -r f; do
+            m=$(head -c2 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
+            if [ "$m" = "4d5a" ]; then
+              i=$((i+1))
+              bn=$(basename "$f")
+              cp "$f" "/tmp/pe/${i}_${bn}"
+              echo "PE: $f -> /tmp/pe/${i}_${bn}"
+            fi
+          done < <(find target -type f -size +1k 2>/dev/null)
+          echo "PE 目标数: $i"
+          du -sh /tmp/pe || true
+          echo "PE_COUNT=$i" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: target-pe
+          path: /tmp/pe
+          retention-days: 7
 
       - name: 安装侦察依赖
         run: |
@@ -132,6 +170,12 @@ jobs:
         run: |
           mkdir -p report
           echo '{"functions":[],"function_total":0,"library_like":0,"note":"未找到 PE 目标"}' > report/ghidra.json
+
+      - uses: actions/download-artifact@v4
+        if: ${{ steps.check.outputs.has == '1' }}
+        with:
+          name: target-pe
+          path: target
 
       - name: 拉取目标二进制
         if: ${{ steps.check.outputs.has == '1' }}
