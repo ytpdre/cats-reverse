@@ -264,18 +264,27 @@ jobs:
               for line in open("target/manifest.tsv",encoding="utf-8",errors="replace"):
                   parts=line.rstrip("\n").split("\t")
                   if len(parts)==2: mp[parts[0]]=os.path.basename(parts[1])
-          allf=[]; meta={}
-          for p in glob.glob("report/ghidra/*.json"):
+          allf=[]; meta={}; per={}
+          for p in sorted(glob.glob("report/ghidra/*.json")):
               try: d=json.load(open(p))
               except Exception: continue
-              meta=meta or {k:v for k,v in d.items() if k!="functions"}
               prog=d.get("program","")
+              name=mp.get(prog, prog)
+              if not meta:
+                  meta={k:v for k,v in d.items() if k!="functions"}
+                  meta["program"]=name
+              n=0
               for fn in d.get("functions",[]):
-                  fn["program"]=mp.get(prog, prog)
+                  fn["program"]=name
+                  if fn.get("code"): n+=1
                   allf.append(fn)
+              per[name]=n
+          print("各目标伪码数:", per)
           allf.sort(key=lambda x:-(x.get("callers") or 0))
           meta["functions"]=allf
-          meta.setdefault("function_total",len(allf))
+          meta["function_total"]=len(allf)
+          meta["library_like"]=sum(1 for f in allf if f.get("lib"))
+          meta["targets"]=per
           json.dump(meta,open("report/ghidra.json","w"),ensure_ascii=False)
           print("合并函数数:",len(allf))
           PY
