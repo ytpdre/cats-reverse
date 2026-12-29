@@ -75,20 +75,23 @@ jobs:
           done
           ls -laR unpacked 2>/dev/null | head -50 || true
 
-      - name: 收集 PE 目标并上传
+      - name: 收集 PE 目标并上传（ASCII 别名，规避 Ghidra 中文名限制）
         run: |
           mkdir -p /tmp/pe
+          : > /tmp/pe/manifest.tsv
           i=0
           while IFS= read -r f; do
             m=$(head -c2 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
             if [ "$m" = "4d5a" ]; then
               i=$((i+1))
-              bn=$(basename "$f")
-              cp "$f" "/tmp/pe/${i}_${bn}"
-              echo "PE: $f -> /tmp/pe/${i}_${bn}"
+              alias=$(printf "pe_%02d.bin" "$i")
+              cp "$f" "/tmp/pe/$alias"
+              printf "%s\t%s\n" "$alias" "$f" >> /tmp/pe/manifest.tsv
+              echo "PE: $f -> $alias"
             fi
-          done < <(find target -type f -size +1k 2>/dev/null)
+          done < <(find target -type f -size +1k 2>/dev/null | sort)
           echo "PE 目标数: $i"
+          cat /tmp/pe/manifest.tsv || true
           du -sh /tmp/pe || true
           echo "PE_COUNT=$i" >> "$GITHUB_ENV"
 
@@ -248,13 +251,19 @@ jobs:
           # 多个目标时合并为 functions 列表
           python3 - <<'PY'
           import json,glob,os
+          mp={}
+          if os.path.exists("target/manifest.tsv"):
+              for line in open("target/manifest.tsv",encoding="utf-8",errors="replace"):
+                  parts=line.rstrip("\n").split("\t")
+                  if len(parts)==2: mp[parts[0]]=os.path.basename(parts[1])
           allf=[]; meta={}
           for p in glob.glob("report/ghidra/*.json"):
               try: d=json.load(open(p))
               except Exception: continue
               meta=meta or {k:v for k,v in d.items() if k!="functions"}
+              prog=d.get("program","")
               for fn in d.get("functions",[]):
-                  fn["program"]=d.get("program","")
+                  fn["program"]=mp.get(prog, prog)
                   allf.append(fn)
           allf.sort(key=lambda x:-(x.get("callers") or 0))
           meta["functions"]=allf
