@@ -94,32 +94,27 @@ public class ExportFunctions extends GhidraScript {
             }
             long key = f.getEntryPoint().getOffset();
             Symbol sym = getSymbolAt(to);
-            if (sym == null) {
-                continue;
-            }
-            if (sym.isExternal() || sym.getAddress().isExternalAddress()) {
+            String api = apiNameAt(to, sym);
+            if (api != null) {
                 Set<String> s = apiRefs.get(key);
                 if (s == null) {
                     s = new LinkedHashSet<String>();
                     apiRefs.put(key, s);
                 }
                 if (s.size() < 80) {
-                    s.add(sym.getName());
+                    s.add(api);
                 }
-            } else if (sym != null) {
-                var d = listing.getDataAt(to);
-                if (d != null && d.getValue() != null) {
-                    String v = d.getValue().toString();
-                    if (v.length() >= 4 && v.length() < 400) {
-                        Set<String> s = strRefs.get(key);
-                        if (s == null) {
-                            s = new LinkedHashSet<String>();
-                            strRefs.put(key, s);
-                        }
-                        if (s.size() < 40) {
-                            s.add(v);
-                        }
-                    }
+                continue;
+            }
+            String sv = stringValueAt(to);
+            if (sv != null) {
+                Set<String> s = strRefs.get(key);
+                if (s == null) {
+                    s = new LinkedHashSet<String>();
+                    strRefs.put(key, s);
+                }
+                if (s.size() < 40) {
+                    s.add(sv);
                 }
             }
         }
@@ -163,8 +158,10 @@ public class ExportFunctions extends GhidraScript {
             }
         });
 
+        // 每个目标单独文件，避免多目标共用 ghidra.json 互相覆盖
+        String outName = "ghidra_" + base + ".json";
         PrintWriter w = new PrintWriter(new java.io.OutputStreamWriter(
-                new java.io.FileOutputStream(new java.io.File(dir, "ghidra.json")), "UTF-8"));
+                new java.io.FileOutputStream(new java.io.File(dir, outName)), "UTF-8"));
 
         int totalInstr = 0;
         for (Integer v : instrCount.values()) {
@@ -271,7 +268,53 @@ public class ExportFunctions extends GhidraScript {
         }
         w.println("\n]}");
         w.close();
-        println("ghidra.json 完成，导出伪码函数数: " + done);
+        println(outName + " 完成，导出伪码函数数: " + done);
+    }
+
+    // 识别调用目标是否为导入 API：支持符号为外部、或引用落在 IAT 指针上的两级解引用
+    private String apiNameAt(Address to, Symbol sym) {
+        try {
+            Address cur = to;
+            for (int depth = 0; depth < 3 && cur != null; depth++) {
+                Symbol s2 = (depth == 0) ? sym : getSymbolAt(cur);
+                if (cur.isExternalAddress() || (s2 != null && s2.isExternal())) {
+                    return s2 == null ? null : s2.getName();
+                }
+                ghidra.program.model.listing.Data d = currentProgram.getListing().getDataAt(cur);
+                if (d == null || !(d.getValue() instanceof Address)) {
+                    return null;
+                }
+                cur = (Address) d.getValue();
+            }
+        } catch (Exception ignore) {
+            return null;
+        }
+        return null;
+    }
+
+    // 提取字符串字面量：只接受真实字符串数据，允许指针一级解引用，过滤纯地址噪音
+    private String stringValueAt(Address to) {
+        try {
+            ghidra.program.model.listing.Data d = currentProgram.getListing().getDataAt(to);
+            for (int depth = 0; depth < 2 && d != null; depth++) {
+                Object v = d.getValue();
+                if (v instanceof String) {
+                    String s = ((String) v).trim();
+                    if (s.length() >= 4 && s.length() < 400) {
+                        return s;
+                    }
+                    return null;
+                }
+                if (v instanceof Address) {
+                    d = currentProgram.getListing().getDataAt((Address) v);
+                    continue;
+                }
+                return null;
+            }
+        } catch (Exception ignore) {
+            return null;
+        }
+        return null;
     }
 
     private boolean isLibraryLike(Function f) {
