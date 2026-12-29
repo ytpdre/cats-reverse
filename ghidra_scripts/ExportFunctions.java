@@ -6,7 +6,6 @@ import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
-import ghidra.program.model.data.Data;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionIterator;
 import ghidra.program.model.listing.Instruction;
@@ -107,8 +106,8 @@ public class ExportFunctions extends GhidraScript {
                 if (s.size() < 80) {
                     s.add(sym.getName());
                 }
-            } else if (sym.getSymbolType() != null && "Label".equals(sym.getSymbolType().getName())) {
-                Data d = listing.getDataAt(to);
+            } else if (sym != null) {
+                var d = listing.getDataAt(to);
                 if (d != null && d.getValue() != null) {
                     String v = d.getValue().toString();
                     if (v.length() >= 4 && v.length() < 400) {
