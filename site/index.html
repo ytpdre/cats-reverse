@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宠爱天使 · 原版逆向报告</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>宠爱天使 · 原版 Win32 逆向报告</h1>
+  <p class="sub">GitHub Actions + Ghidra Headless · 零 Token 漏斗流水线 · 由 <a href="https://github.com/ytpdre/cats-reverse">ytpdre/cats-reverse</a> 自动生成</p>
+  <p class="sub" id="stamp">构建 2026-12-29 17:10 UTC · commit e9868be</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-v="overview">总览</button>
+  <button class="tab" data-v="funcs">函数浏览器</button>
+  <button class="tab" data-v="imports">导入表 / API</button>
+  <button class="tab" data-v="strings">字符串</button>
+  <button class="tab" data-v="pipeline">流水线</button>
+</nav>
+
+<main>
+<section id="overview" class="view on">
+  <div id="targets"></div>
+</section>
+
+<section id="funcs" class="view">
+  <div class="bar">
+    <input id="q" placeholder="搜函数名 / API / 字符串 / 伪码片段">
+    <label><input type="checkbox" id="hideLib" checked> 隐藏库函数</label>
+    <span id="cnt" class="cnt"></span>
+  </div>
+  <div id="flist" class="flist"></div>
+  <pre id="fcode" class="code">选中左侧函数查看伪 C 代码</pre>
+</section>
+
+<section id="imports" class="view">
+  <div id="importsBody"></div>
+</section>
+
+<section id="strings" class="view">
+  <div class="bar"><input id="sq" placeholder="搜字符串"></div>
+  <div id="slist" class="slist"></div>
+</section>
+
+<section id="pipeline" class="view">
+  <h2>五阶段漏斗</h2>
+  <table class="tbl">
+    <tr><th>阶段</th><th>动作</th><th>Token</th><th>本仓库实现</th></tr>
+    <tr><td>1 侦察</td><td>DIE 指纹、PE 头/资源/版本信息/导入表、字符串、API 锚点</td><td>0</td><td><code>scripts/detect.py</code></td></tr>
+    <tr><td>2 反编译</td><td>Ghidra Headless 全函数伪 C + 调用图 + 交叉引用</td><td>0</td><td><code>ghidra_scripts/ExportFunctions.java</code></td></tr>
+    <tr><td>3 降噪</td><td>库函数标记剔除、字符串与 API 锚点挂到函数</td><td>0</td><td>同上，<code>lib</code> 字段</td></tr>
+    <tr><td>4 语义</td><td>自底向上逐层摘要，仅送裁剪后的热点函数切片</td><td>极低</td><td>按需，输入来自 <code>data/functions.json</code></td></tr>
+    <tr><td>5 发布</td><td>静态报告站 → Pages，AtomGit 镜像</td><td>0</td><td><code>scripts/build_site.py</code></td></tr>
+  </table>
+  <h2>怎么放目标二进制</h2>
+  <ol class="steps">
+    <li>在 Releases 新建 tag（如 <code>target-1</code>），上传原版 exe 或 zip。</li>
+    <li>Actions → reverse → Run workflow，<code>target_tag</code> 填该 tag。</li>
+    <li>跑完本页刷新即是最新报告；报告 zip 会附回该 tag。</li>
+  </ol>
+  <p class="note">原软件依赖腾讯 QQ 宠物社区（2018 年停运），联网与活动逻辑无法真实复现；本站只呈现静态分析事实，用于 Web 版功能对齐。</p>
+</section>
+</main>
+
+<footer>
+  报告数据：<a href="data/detect.json">detect.json</a> · <a href="data/functions.json">functions.json</a> · <a href="data/strings.json">strings.json</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+!This program cannot be run in DOS mode.
+^?t)
+^?Richo
+.text
+`.rdata
+@.data
+.rsrc
+@.reloc
+ t&3
+QSVW
+F$_^[
+x2;w
+x";w
+t6h(
+_^[]
+tIVW
+wTPR
+xe;~
+8%u:j
+WPWV
+SQSR
+?{u=W
+?{uOW
+PQRS
+_[^]
+F(^]
+FHWP
+^4_^
+A$VW
+><us
+N SWP
+F RP
+tVPQ
+N8Q$
+QWjNP
+Rj\W
+0_<0u
+G4PV
+PQRW
++G@j
++W@j
+QRh8
+~8Wj
+F(WP
+F8Pj
+F,tK
+u8jX
+Rj\j
+RPQj
+Ph 9@
+=VPVSj
+QRPj
+QRSP
+PQSj
+RPSh
+PQSh
+PQSj0
+WWWW
+=lWA
+=tWA
+=xWA
+SVWj
+h@SA
+Ph@SA
+t#VSj
+G Vj
+QjdR
+t(PWV
+@_^[
+uYj@
+9~$~ 
+x9;~$}4
+G;~$|
+5<XA
+woVW
+t'Ou
+=DwA
+5PwA
+5LwA
+ SW3
+=TXA
+95dwA
+YQPVh
+5PYA
+=LYA
+%@YA
+-<YA
+t&:a
+=pEA
+PPPPP
+<v*V
+ED[A
+^SSSSS
+=XwA
+hXwA
+uTVWh
+=\wA
+h\wA
+j h8%A
+u)jAXf;
+u+9u
+u,9E
+Y__^[
+9csm
+=@wA
+t h@wA
+j0Xf
+RPWS
+80tT
+j Yf
+YYt/
+8csm
+5PXA
+tAVWP
+%PXA
+Y[_^
+8"u8
+j\Yf
+t$9U
+QQSVWh
+j@j ^V
+5(vA
+5@vA
+SWf9M
+j@j 
+5DGA
+hX%A
+5@GA
+F\= 
+%$vA
+URPQQh
+L$,3
+UVWS
+[_^]
+t!Ht
+oV f
+o^0f
+of@f
+onPf
+ov`f
+o~pf
+FGIu
+X^_]
+Y_^[
+Jvf;
+h(&A
+hH&A
+=TwA
+Y_^[]
+hh&A
+Fpt"
+N+D$
+VVhU
+5 vA
+=xRA
+~%9M
+r 8^
+SVWUj
+]_^[
+;t$,v-
+UQPXY]Y[
+9]$u
+9](SS
+t"SS9] u
+9] SS
+v4;5
+vL;5
+PPPPPPPP
+= SA
+;= vA
+~,WPV
+;5 vA
+98t^
+tVPV
+t/9U
+QSWVj
+h0'A
+hP'A
+hp'A
+=DWA
+=LWA
+hDWA
+hPWA
+RegOpenKeyTransactedW
+RegCreateKeyTransactedW
+RegDeleteKeyTransactedW
+[1r.
+[1r9h
+=L9o<
+bad allocation
+Unknown exception
+CorExitProcess
+FlsFree
+FlsSetValue
+FlsGetValue
+FlsAlloc
+ Complete Object Locator'
+ Class Hierarchy Descriptor'
+ Base Class Array'
+ Base Class Descriptor at (
+ Type Descriptor'
+`local static thread guard'
+`managed vector copy constructor iterator'
+`vector vbase copy constructor iterator'
+`vector copy constructor iterator'
+`dynamic atexit destructor for '
+`dynamic initializer for '
+`eh vector vbase copy constructor iterator'
+`eh vector copy constructor iterator'
+`managed vector destructor iterator'
+`managed vector constructor iterator'
+`placement delete[] closure'
+`placement delete closure'
+`omni callsig'
+ delete[]
+ new[]
+`local vftable constructor closure'
+`local vftable'
+`RTTI
+`udt returning'
+`copy constructor closure'
+`eh vector vbase constructor iterator'
+`eh vector destructor iterator'
+`eh vector constructor iterator'
+`virtual displacement map'
+`vector vbase constructor iterator'
+`vector destructor iterator'
+`vector constructor iterator'
+`scalar deleting destructor'
+`default constructor closure'
+`vector deleting destructor'
+`vbase destructor'
+`string'
+`local static guard'
+`typeof'
+`vcall'
+`vbtable'
+`vftable'
+operator
+ delete
+ new
+__unaligned
+__restrict
+__ptr64
+__eabi
+__clrcall
+__fastcall
+__thiscall
+__stdcall
+__pascal
+__cdecl
+__based(
+GetProcessWindowStation
+GetUserObjectInformationW
+GetLastActivePopup
+GetActiveWindow
+MessageBoxW
+HH:mm:ss
+dddd, MMMM dd, yyyy
+MM/dd/yy
+December
+November
+October
+September
+August
+July
+June
+April
+March
+February
+January
+Saturday
+Friday
+Thursday
+Wednesday
+Tuesday
+Monday
+Sunday
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+(null)
+( 8PX
+700WP
+`h````
+xpxxxx
+ !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+('8PW
+700PP
+`h`hhh
+xppwpp
+RaiseException
+EnterCriticalSection
+LeaveCriticalSection
+GetLastError
+InitializeCriticalSectionAndSpinCount
+DeleteCriticalSection
+FlushInstructionCache
+GetCurrentProcess
+GetCurrentThreadId
+lstrlenW
+GetProcAddress
+GetModuleHandleW
+InterlockedIncrement
+InterlockedDecrement
+lstrcmpiW
+GetVersionExW
+CompareStringW
+SetLastError
+FreeLibrary
+MultiByteToWideChar
+SizeofResource
+LoadResource
+FindResourceW
+LoadLibraryExW
+GetModuleFileNameW
+CloseHandle
+lstrlenA
+ReadFile
+CreateFileW
+GetPrivateProfileStringW
+KERNEL32.dll
+EndDialog
+GetWindowLongW
+GetParent
+SetWindowPos
+MapWindowPoints
+GetClientRect
+GetMonitorInfoW
+MonitorFromWindow
+GetWindowRect
+GetWindow
+SetWindowLongW
+ShowWindow
+DispatchMessageW
+TranslateMessage
+GetMessageW
+PeekMessageW
+DefWindowProcW
+CharNextW
+SetRectEmpty
+DestroyWindow
+SystemParametersInfoW
+CreateWindowExW
+GetWindowTextW
+GetWindowTextLengthW
+ScreenToClient
+UpdateWindow
+InvalidateRect
+IsWindowEnabled
+SetCapture
+SetFocus
+GetDlgCtrlID
+IsWindow
+CallWindowProcW
+PtInRect
+SendMessageW
+DrawTextW
+FillRect
+DrawFocusRect
+SetCursor
+GetCursorPos
+BeginPaint
+EndPaint
+GetDC
+ReleaseDC
+ReleaseCapture
+GetCapture
+OffsetRect
+GetFocus
+GetSysColor
+LoadCursorW
+GetClassNameW
+CreateDialogParamW
+GetDlgItem
+IsDialogMessageW
+PostQuitMessage
+DialogBoxParamW
+LoadImageW
+GetSystemMetrics
+USER32.dll
+CreateFontIndirectW
+SelectObject
+DeleteObject
+GetObjectW
+SetBkMode
+SetTextColor
+GetStockObject
+GDI32.dll
+RegOpenKeyExW
+RegCreateKeyExW
+RegDeleteKeyW
+RegDeleteValueW
+RegCloseKey
+RegSetValueExW
+RegQueryInfoKeyW
+RegEnumKeyExW
+RegQueryValueExW
+ADVAPI32.dll
+ShellExecuteW
+SHELL32.dll
+CoTaskMemAlloc
+CoTaskMemRealloc
+CoCreateInstance
+CoTaskMemFree
+CoUninitialize
+CoInitialize
+ole32.dll
+OLEAUT32.dll
+InitCommonControlsEx
+_TrackMouseEvent
+COMCTL32.dll
+InterlockedCompareExchange
+InterlockedPushEntrySList
+HeapFree
+GetProcessHeap
+HeapAlloc
+IsProcessorFeaturePresent
+VirtualFree
+VirtualAlloc
+InterlockedPopEntrySList
+DecodePointer
+EncodePointer
+GetCommandLineW
+HeapSetInformation
+GetStartupInfoW
+TerminateProcess
+UnhandledExceptionFilter
+SetUnhandledExceptionFilter
+IsDebuggerPresent
+WriteFile
+GetStdHandle
+HeapCreate
+HeapReAlloc
+HeapSize
+ExitProcess
+Sleep
+FreeEnvironmentStringsW
+GetEnvironmentStringsW
+SetHandleCount
+GetFileType
+TlsAlloc
+TlsGetValue
+TlsSetValue
+TlsFree
+QueryPerformanceCounter
+GetTickCount
+GetCurrentProcessId
+GetSystemTimeAsFileTime
+RtlUnwind
+LoadLibraryW
+WideCharToMultiByte
+GetStringTypeW
+GetCPInfo
+GetACP
+GetOEMCP
+IsValidCodePage
+SetFilePointer
+GetConsoleCP
+GetConsoleMode
+LCMapStringW
+SetStdHandle
+WriteConsoleW
+FlushFileBuffers
+UnregisterClassA
+.?AVCMessageFilter@WTL@@
+.?AVCIdleHandler@WTL@@
+.?AVCMessageLoop@WTL@@
+.?AVCComModule@ATL@@
+.?AV?$CAtlModuleT@VCComModule@ATL@@@ATL@@
+.?AVCAtlModule@ATL@@
+.?AU_ATL_MODULE70@ATL@@
+.?AVCRegObject@ATL@@
+.?AUIRegistrarBase@@
+.?AUIUnknown@@
+.?AVCAppModule@WTL@@
+.?AVCHyperLink@WTL@@
+.?AV?$CHyperLinkImpl@VCHyperLink@WTL@@VCWindow@ATL@@V?$CWinTraits@$0FGAAAAAA@$0A@@4@@WTL@@
+.?AV?$CWindowImpl@VCHyperLink@WTL@@VCWindow@ATL@@V?$CWinTraits@$0FGAAAAAA@$0A@@4@@ATL@@
+.?AV?$CWindowImplBaseT@VCWindow@ATL@@V?$CWinTraits@$0FGAAAAAA@$0A@@2@@ATL@@
+.?AV?$CWindowImplRoot@VCWindow@ATL@@@ATL@@
+.?AVCWindow@ATL@@
+.?AVCMessageMap@ATL@@
+.?AVCMainDlg@@
+.?AV?$CDialogImpl@VCMainDlg@@VCWindow@ATL@@@ATL@@
+.?AV?$CDialogImplBaseT@VCWindow@ATL@@@ATL@@
+.?AV?$CUpdateUI@VCMainDlg@@@WTL@@
+.?AVCUpdateUIBase@WTL@@
+.?AV?$CWinDataExchange@VCMainDlg@@@WTL@@
+.?AVCDetailDlg@@
+.?AV?$CDialogImpl@VCDetailDlg@@VCWindow@ATL@@@ATL@@
+.?AV?$CWinDataExchange@VCDetailDlg@@@WTL@@
+.?AVCAboutDlg@@
+.?AV?$CDialogImpl@VCAboutDlg@@VCWindow@ATL@@@ATL@@
+.?AVtype_info@@
+.?AVbad_alloc@std@@
+.?AVexception@std@@
+                          
+abcdefghijklmnopqrstuvwxyz
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+a{\5
+hoU;
+sH:'
+w'>XG;
+gV&'
+ToE; 3
+dU,&OD&4
+I>$Fq`22hX.%`R*
+6/!U
+<5%2j\7
+&sb8
+:1!=
+}QD'
+C:%-
+"/-,
+,)'{1/-
+)(&t:75
+e}^J
++")X
+=2/6gRD
+q]$ 
+NmTF1*
+dS'$
+Cc& 
+C9 I
+m[+5
+q`0A
+PC$/
+wd3O
+y@V|i8
+k\6S
+j\6%)%
+MC*[
+k7bNA 
+mZ+p
+K9^Q1A(#
+D:&S
+A8"0
+<4 ;
+E;&6!
+6/ A/,(
+}D9"
+P:2!
+,)'_31/
+i4.!
++)&Q30-q:86
+,*'u%# Q
+{D0uZe
+>/(8(
+hC-;/4II9> 
+aJ.Z4* d
+L@-&
+:lY%k
+iZ*z`Q91
+IsygD
+hZ39
+VJ.Q
+j_R0*
+SI114-
+`aS3
+060 BaU5
+G>) /(
+S@:,0:6/Q95-R=7)1
+&UI+
+OYu@b
+gCg)R
+[1r;N
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"></requestedExecutionLevel>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="x86" publicKeyToken="6595b64144ccf1df" language="*"></assemblyIdentity>
+    </dependentAssembly>
+  </dependency>
+</assembly>PAPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGX
+0"090F0U0n0
+1 2S2Z2
+373X4b4l4
+5&5q5
+6C7J7p7t7x7|7
+8084888<8
+9D9l9r9{9
+:N;k;
+<+<f<
+>#>)>->4>:>>>E>K>O>U>\>j>
+>;?t?
+0 1$1F1P1c1
+2!3[3
+5/5L5Q5}5
+7"7S7l7
+7'8?8v8
+9"9L9
+<Q<L=b=
+=m>9?
+0E1J1^1
+4I4U5\5
+6z7@8D8H8L8
+9%9{9
+:>;x;
+;#<X<f<p<
+?$?0?>?S?
+041>1m1{1
+292E2Y2q2y2
+313X3c3y3
+5R5s5
+676J6^6
+7*787o7y7
+888>8Q8j8t8
+81979G9U9c9
+:5:B:
+;"<Z<d<z<
+<4=j=t=
+0'0>0
+132A2G2q2
+3"3)3
+7!7\7
+7:8m8
+9L9i9
+9H:k:
+;^;v;
+=-=K=n=
+-070
+0-131@1Y1
+3)31383>3W3]3
+424H4z4
+475b5
+6Q6p6
+717Q7
+;&;,;2;>;D;N;\;u;
+<!</<H<X<d<
+>/>A>F>l>~>
+?8?e?
+141@1V1f1m1
+3+3g3
+4;4A4S4&595h5
+:$:G:L:Q:h:
+<"<(<:<B<M<
+<f=l=r=x=~=
+>,>1>7>=>S>Z>c>
+%0=0G0b0j0p0~0
+1"1n1
+2(2_2k2
+393_3}3
+3b4m4
+5 5$5(5,5054585<5
+61787E7K7
+8O8U8g8
+9-9[9x9
+;-;8;R;];e;u;{;
+=<=T=[=c=h=l=p=
+>J>P>T>X>\>
+?G?y?
+3.393
+3"4+474Q4n4
+5.6C7J7E8.9=9X9u<
+?I?u?
+3D4J4
+5#626u6
+6#8/858:8@8
+9(9N9T9~9
+9&:0:[:s:
+:%;H;N;b;g;
+<#<0<:<@<J<l<
+=#=9=Q=w=
+>V>^>
+?!?&?+?1?5?;?@?F?K?Z?p?v?~?
+0'0J0W0c0k0s0
+191@1Y1m1s1|1
+1G2g2u3
+5^5c5
+5)62686
+7"7(72787B7H7R7[7f7k7t7~7
+:O:U:Z:h:v:|:
+:8;=;O;m;
+0R0_0i0w0
+1-1d1
+4-464<4E4J4Y4
+3%373=3W3f3s3
+4!4G4z4
+5;5]5
+8%9?9H9y9
+9[:+;
+L0^0p0
+1&181J1\1n1
+1S2f2~2
+323N3{3
+4)4:4[4d4
+5&6p7w7
+9[9a9f9l9}9
+<@<r<
+<4=A=K=Q=U=[=_=k=u=
+>">,>7>;>@>
+2@4D4H4L4P4T4X4\4`4d4h4l4p4t4x4|4
+4P5X5`5h5p5x5
+7 7$7(7,707
+8$9(9,90949
+9<:@:D:H:L:P:T:X:
+L3T3\3d3l3t3|3
+< <$<(<,<0<4<8<<<@<D<H<L<P<T<X<\<`<d<h<l<p<t<x<|<
+= =$=(=,=0=
+; ;$;,;D;T;X;h;l;t;
+< <8<H<L<P<X<p<
+= =$=(=0=H=X=\=p=t=
+>4>D>H>L>P>T>X>\>d>|>
+?$?<?L?P?X?p?t?
+000@0D0H0L0P0T0\0t0
+1$1<1@1X1\1t1x1
+2 2$2(2,242L2P2h2x2|2
+3$3<3@3X3h3l3p3t3x3|3
+404@4D4X4\4
+505P5p5|5
+6 6@6`6
+7 7,7H7h7
+040T0t0
+1(1H1`1
+3,3D3
+444P4
+545P5p8t8x8|8
+> >$>(>,>0>4>8><>@>D>H>L>P>T>X>\>`>d>h>x>|>
+Ijjjj
+jjjjjjj
+TypeLib
+Software
+SYSTEM
+SECURITY
+Mime
+Hardware
+Interface
+FileType
+Component Categories
+CLSID
+AppID
+Delete
+NoRemove
+ForceRemove
+Advapi32.dll
+HKCR
+HKCU
+HKLM
+HKPD
+HKDD
+HKCC
+HKEY_CLASSES_ROOT
+HKEY_CURRENT_USER
+HKEY_LOCAL_MACHINE
+HKEY_USERS
+HKEY_PERFORMANCE_DATA
+HKEY_DYN_DATA
+HKEY_CURRENT_CONFIG
+APPID
+Classes
+@</A>
+tooltips_class32
+open
+Anchor Color Visited
+Anchor Color
+Software\Microsoft\Internet Explorer\Settings
+static
+@REGISTRY
+Module_Raw
+Module
+ %s 
+Err=%d
+tencent://message/?uin=3303118
+.exe
+@ErrRestart
+TRUE
+%s\Config.ini
+ BugLog.txt 
+Aruntime error 
+TLOSS error
+SING error
+DOMAIN error
+R6033
+- Attempt to use MSIL code from this assembly during native code initialization
+This indicates a bug in your application. It is most likely the result of calling an MSIL-compiled (/clr) function from a native constructor or from DllMain.
+R6032
+- not enough space for locale information
+R6031
+- Attempt to initialize the CRT more than once.
+This indicates a bug in your application.
+R6030
+- CRT not initialized
+R6028
+- unable to initialize heap
+R6027
+- not enough space for lowio initialization
+R6026
+- not enough space for stdio initialization
+R6025
+- pure virtual function call
+R6024
+- not enough space for _onexit/atexit table
+R6019
+- unable to open console device
+R6018
+- unexpected heap error
+R6017
+- unexpected multithread lock error
+R6016
+- not enough space for thread data
+R6010
+- abort() has been called
+R6009
+- not enough space for environment
+R6008
+- not enough space for arguments
+R6002
+- floating point support not loaded
+@Microsoft Visual C++ Runtime Library
+<program name unknown>
+Runtime Error!
+Program: 
+mscoree.dll
+KERNEL32.DLL
+WUSER32.DLL
+         (((((                  H
+         h((((                  H
+                                 H
+CONOUT$
+MS Sans Serif
+BugReportExe v1.0
+(C) Design by 
+BugReport
+[BugLog.txt]
+MS Shell Dlg
+BugReportExe
+Ready
+Create a new document
+Open an existing document
+Open
+Close the active document
+Close
+Save the active document
+Save0Save the active document with a new name
+Save As&Change the printing options
+Page Setup3Change the printer and printing options
+Print Setup
+Print the active document
+Print
+ Display full pages
+Print Preview
+Erase the selection
+Erase
+Erase everything
+Erase All3Copy the selection and put it on the Clipboard
+Copy1Cut the selection and put it on the Clipboard
+Find the specified text
+Find
+Insert Clipboard contents
+Paste
+Repeat the last action
+Repeat1Replace specific text with different text
+Replace%Select the entire document
+Select All
+Undo the last action
+Undo&Redo the previously undone action
+Redo
+6Open another window for the active document
+New Window7Arrange icons at the bottom of the window
+Arrange Icons/Arrange windows so they overlap
+Cascade Windows5Arrange windows as non-overlapping tiles
+Tile Windows5Arrange windows as non-overlapping tiles
+Tile Windows(Split the active window into panes
+Split
+?Display program information, version number and copyright
+About4Quit the application; prompts to save documents
+Exit
+(Switch to the next window pane
+Next Pane5Switch back to the previous window pane
+Previous Pane
+Change the window size
+Change the window position
+Reduce the window to an icon
+Enlarge the window to full size"Switch to the next document window&Switch to the previous document window9Close the active window and prompts to save the documents
+!Restore the window to normal size
+Activate Task List
+Activate this window
+Open this document
+VS_VERSION_INFO
+StringFileInfo
+080404b0
+CompanyName
+FileDescription
+FileVersion
+1.0.0.3
+InternalName
+LegalCopyright
+OriginalFilename
+BugReportExe.exe
+ProductName
+BugReportExe Module
+ProductVersion
+VarFileInfo
+Translation
