@@ -203,11 +203,19 @@ jobs:
       - name: 下载 Ghidra
         if: ${{ steps.check.outputs.has == '1' }}
         run: |
-          URL=$(curl -s https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest \
-            | python3 -c "import sys,json;d=json.load(sys.stdin);a=[x['browser_download_url'] for x in d.get('assets',[]) if x['name'].startswith('ghidra_') and x['name'].endswith('.zip') and 'PUBLIC' in x['name']];print(a[0] if a else '')")
+          set -e
+          URL=$(curl -sSL --http1.1 --retry 5 --retry-delay 3 -m 90 \
+            -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);a=[x['browser_download_url'] for x in d.get('assets',[]) if x['name'].startswith('ghidra_') and x['name'].endswith('.zip') and 'PUBLIC' in x['name']];print(a[0] if a else '')" || true)
+          if [ -z "$URL" ]; then
+            echo "::warning::GitHub API 未返回 Ghidra 下载地址，回退固定版本"
+            URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip"
+          fi
           echo "Ghidra: $URL"
-          test -n "$URL"
-          curl -L --retry 3 -o /tmp/ghidra.zip "$URL"
+          curl -L --http1.1 --retry 5 --retry-delay 5 -m 1200 -o /tmp/ghidra.zip "$URL"
+          ls -l /tmp/ghidra.zip
           rm -rf "$HOME/ghidra" && mkdir -p "$HOME/ghidra"
           unzip -q /tmp/ghidra.zip -d "$HOME/ghidra"
           GH=$(find "$HOME/ghidra" -maxdepth 3 -name analyzeHeadless | head -1)
