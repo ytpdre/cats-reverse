@@ -1,0 +1,280 @@
+name: reverse
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Releases 里放目标二进制的 tag（留空则用仓库 target/ 目录）"
+        required: false
+        default: ""
+      max_funcs:
+        description: "伪码导出的热点函数上限"
+        required: false
+        default: "800"
+      skip_ghidra:
+        description: "只跑侦察阶段，true/false"
+        required: false
+        default: "false"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "site/**"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: reverse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取目标二进制（release tag）
+        if: ${{ inputs.target_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p target
+          echo "下载 release ${{ inputs.target_tag }} 的资产"
+          gh release download "${{ inputs.target_tag }}" -D target --clobber || echo "该 tag 无资产"
+          ls -la target
+
+      - name: 解包压缩包
+        run: |
+          cd target 2>/dev/null || exit 0
+          shopt -s nullglob
+          for f in *.zip *.7z *.rar *.tar.gz *.tgz; do
+            echo "解包 $f"
+            case "$f" in
+              *.zip) unzip -o -q "$f" -d unpacked/ || true ;;
+              *.7z|*.rar) sudo apt-get install -y -qq p7zip-full >/dev/null 2>&1; 7z x -y -o"unpacked" "$f" >/dev/null || true ;;
+              *.tar.gz|*.tgz) mkdir -p unpacked && tar xzf "$f" -C unpacked || true ;;
+            esac
+          done
+          ls -laR unpacked 2>/dev/null | head -50 || true
+
+      - name: 安装侦察依赖
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pefile
+
+      - name: DIE 指纹（可选，失败不阻塞）
+        continue-on-error: true
+        run: |
+          set -e
+          URL=$(curl -s https://api.github.com/repos/horsicq/Detect-It-Easy/releases/latest \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);a=[x['browser_download_url'] for x in d.get('assets',[]) if 'linux' in x['name'].lower() and x['name'].endswith('.tar.gz')];print(a[0] if a else '')")
+          if [ -z "$URL" ]; then echo "未找到 DIE linux 包，跳过"; exit 0; fi
+          echo "DIE: $URL"
+          curl -sL "$URL" -o /tmp/die.tar.gz
+          mkdir -p /tmp/die && tar xzf /tmp/die.tar.gz -C /tmp/die
+          DIEC=$(find /tmp/die -name 'diec' -type f | head -1)
+          echo "diec: $DIEC"
+          mkdir -p report
+          echo "[]" > report/die.json
+          python3 - "$DIEC" <<'PY'
+          import json,os,subprocess,sys
+          diec=sys.argv[1]
+          out=[]
+          for dp,_,fns in os.walk("target"):
+              for fn in fns:
+                  p=os.path.join(dp,fn)
+                  try:
+                      if open(p,"rb").read(2)!=b"MZ": continue
+                  except Exception: continue
+                  r=subprocess.run([diec,"-j",p],capture_output=True,text=True,timeout=300)
+                  try: out.append({"file":fn,"die":json.loads(r.stdout)})
+                  except Exception: out.append({"file":fn,"die_raw":(r.stdout or r.stderr)[:4000]})
+          json.dump(out,open("report/die.json","w"),ensure_ascii=False,indent=1)
+          print("die.json:",len(out),"个目标")
+          PY
+
+      - name: 阶段1 侦察
+        run: |
+          mkdir -p report
+          python3 scripts/detect.py target report
+          ls -la report
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-detect
+          path: report/
+          retention-days: 7
+
+  ghidra:
+    needs: detect
+    if: ${{ inputs.skip_ghidra != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: report-detect
+          path: report
+
+      - name: 拉取目标二进制
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p target
+          if [ -n "${{ inputs.target_tag }}" ]; then
+            gh release download "${{ inputs.target_tag }}" -D target --clobber || echo "无资产"
+            cd target && shopt -s nullglob
+            for f in *.zip; do unzip -o -q "$f" -d unpacked/ || true; done
+            for f in *.7z; do sudo apt-get install -y -qq p7zip-full >/dev/null 2>&1; 7z x -y -o"unpacked" "$f" >/dev/null || true; done
+          fi
+          find target -type f | head -30
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 下载 Ghidra
+        run: |
+          URL=$(curl -s https://api.github.com/repos/NationalSecurityAgency/ghidra/releases/latest \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);a=[x['browser_download_url'] for x in d.get('assets',[]) if x['name'].startswith('ghidra_') and x['name'].endswith('.zip') and 'PUBLIC' in x['name']];print(a[0] if a else '')")
+          echo "Ghidra: $URL"
+          test -n "$URL"
+          curl -L --retry 3 -o /tmp/ghidra.zip "$URL"
+          unzip -q /tmp/ghidra.zip -d /opt-ghidra
+          GH=$(find /opt-ghidra -maxdepth 2 -name analyzeHeadless | head -1)
+          echo "analyzeHeadless: $GH"
+          echo "$(dirname $(dirname $GH))" > /tmp/ghidra_home
+          cat /tmp/ghidra_home
+
+      - name: 阶段2+3 反编译与降噪
+        run: |
+          set -e
+          GH=$(cat /tmp/ghidra_home)
+          export MAXMEM=4G
+          mkdir -p report/ghidra
+          MAXF=${{ inputs.max_funcs }}
+          [ -z "$MAXF" ] && MAXF=800
+          found=0
+          while IFS= read -r f; do
+            magic=$(head -c2 "$f" | od -An -tx1 | tr -d ' \n')
+            if [ "$magic" != "4d5a" ]; then
+              continue
+            fi
+            found=1
+            echo "=== 分析 $f"
+            "$GH/support/analyzeHeadless" /tmp/ghproj p$RANDOM \
+              -import "$f" \
+              -scriptPath "$GITHUB_WORKSPACE/ghidra_scripts" \
+              -postScript ExportFunctions.java "$GITHUB_WORKSPACE/report/ghidra" "$MAXF" 6000 \
+              -deleteProject || echo "分析失败: $f"
+          done < <(find target -type f 2>/dev/null)
+          if [ "$found" = "0" ]; then
+            echo "没有 PE 目标，写空报告"
+            echo '{"functions":[],"function_total":0,"library_like":0,"note":"未找到 PE 目标"}' > report/ghidra/ghidra.json
+          fi
+          ls -la report/ghidra || true
+          # 多个目标时合并为 functions 列表
+          python3 - <<'PY'
+          import json,glob,os
+          allf=[]; meta={}
+          for p in glob.glob("report/ghidra/*.json"):
+              try: d=json.load(open(p))
+              except Exception: continue
+              meta=meta or {k:v for k,v in d.items() if k!="functions"}
+              for fn in d.get("functions",[]):
+                  fn["program"]=d.get("program","")
+                  allf.append(fn)
+          allf.sort(key=lambda x:-(x.get("callers") or 0))
+          meta["functions"]=allf
+          meta.setdefault("function_total",len(allf))
+          json.dump(meta,open("report/ghidra.json","w"),ensure_ascii=False)
+          print("合并函数数:",len(allf))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-ghidra
+          path: report/
+          retention-days: 7
+
+  publish:
+    needs: [detect, ghidra]
+    if: ${{ always() && needs.detect.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: report-detect
+          path: report
+        continue-on-error: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: report-ghidra
+          path: report
+        continue-on-error: true
+
+      - name: 阶段5 生成报告站
+        run: |
+          BUILD_STAMP="构建 $(date -u '+%Y-%m-%d %H:%M UTC') · commit ${GITHUB_SHA:0:7}" python3 scripts/build_site.py report site
+          ls -laR site | head -30
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 打包报告
+        run: |
+          zip -qr cats-reverse-report-${GITHUB_SHA:0:7}.zip report 2>/dev/null || true
+          ls -la *.zip 2>/dev/null || true
+
+      - name: 报告附到 release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.target_tag }}"
+          [ -z "$TAG" ] && TAG="report-$(date -u +%Y%m%d)"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "逆向报告 $TAG" --notes "由 reverse workflow 自动生成" || true
+          ls *.zip >/dev/null 2>&1 && gh release upload "$TAG" *.zip --clobber || true
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  mirror-atomgit:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 同步到 AtomGit
+        env:
+          AG_TOKEN: ${{ secrets.ATOMGIT_TOKEN }}
+          OWNER: ${{ vars.ATOMGIT_OWNER }}
+        run: |
+          if [ -z "$AG_TOKEN" ] || [ -z "$OWNER" ]; then
+            echo "缺少 ATOMGIT_TOKEN / ATOMGIT_OWNER，跳过镜像同步"
+            exit 0
+          fi
+          REPO="cats-reverse"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $AG_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"name\":\"$REPO\",\"private\":false,\"description\":\"宠爱天使原版逆向报告\"}" \
+            https://atomgit.com/api/v5/user/repos)
+          echo "create-repo:$code"
+          git remote add ag "https://oauth2:$AG_TOKEN@atomgit.com/$OWNER/$REPO.git" 2>/dev/null || git remote set-url ag "https://oauth2:$AG_TOKEN@atomgit.com/$OWNER/$REPO.git"
+          git push -f ag HEAD:main && echo "推送到 AtomGit 成功" || echo "推送 AtomGit 失败"

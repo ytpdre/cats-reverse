@@ -1,0 +1,7 @@
+# 目标二进制不进 git，走 Releases
+target/*
+!target/.gitkeep
+report/
+site/
+node_modules/
+*.zip
